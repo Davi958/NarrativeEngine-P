@@ -26,8 +26,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "pretest": "node scripts/boundary-gate.mjs",
-    "test": "vitest run",
-    "prepare": "npm run build"
+    "test": "vitest run"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
