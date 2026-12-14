@@ -1,4 +1,5 @@
-name: Android APK
+name: Build APK
+run-name: Build APK (${{ github.ref_name }})
 
 on:
   workflow_dispatch:
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -56,14 +57,33 @@ jobs:
         working-directory: mobile
         run: npm run build:apk
 
+      - name: Configure APK signing
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/narrative-engine-release.p12"
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+            echo "Persistent release keystore configured."
+          else
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+            echo "Release keystore secrets are not configured; building a debug APK."
+          fi
+
       - name: Assemble Android APK
         working-directory: mobile/android
-        run: bash ./gradlew assembleDebug --no-daemon --stacktrace
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/narrative-engine-release.p12
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: narrative-engine
+        run: bash ./gradlew "assemble${{ steps.signing.outputs.variant }}" --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: narrative-engine-android-debug
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          name: narrative-engine-android-${{ steps.signing.outputs.variant }}
+          path: mobile/android/app/build/outputs/apk/${{ steps.signing.outputs.variant }}/*.apk
           if-no-files-found: error
           retention-days: 14
