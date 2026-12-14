@@ -10,7 +10,7 @@ import { recordCacheUsage } from './cacheTelemetry';
 
 const STORY_LABEL = 'story-generation';
 
-const STORY_INITIAL_TIMEOUT_MS = 120000;
+const STORY_INITIAL_TIMEOUT_MS = 300000;
 const STORY_CHUNK_EXTEND_MS = 30000;
 const STORY_CHUNK_EXTEND_THRESHOLD_MS = 30000;
 
