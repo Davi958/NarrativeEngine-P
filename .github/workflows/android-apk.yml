@@ -48,6 +48,10 @@ jobs:
         working-directory: mobile
         run: npm ci --no-audit --no-fund
 
+      - name: Build shared engine package
+        working-directory: mobile
+        run: npx tsc -p ../packages/engine/tsconfig.json
+
       - name: Build web app and sync Capacitor
         working-directory: mobile
         run: npm run build:apk
